@@ -83,20 +83,51 @@ export function drawRally(ctx: CanvasRenderingContext2D, w: number, h: number, v
   const X = (x: number) => v.ox + x * s
   const Y = (y: number) => v.oy + y * s
 
-  ctx.fillStyle = C.bg
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, h)
+  bgGrad.addColorStop(0, '#fff7e6')
+  bgGrad.addColorStop(1, '#f4e3c2')
+  ctx.fillStyle = bgGrad
   ctx.fillRect(0, 0, w, h)
   // 強く打ったときの ゆれ（背景の外側は ずらさない）
   const shake = o.fx?.offset() ?? { x: 0, y: 0 }
+  const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+  const pulse = calm ? 0.5 : 0.5 + 0.5 * Math.sin((typeof performance !== 'undefined' ? performance.now() : 0) * 0.0055)
   ctx.save()
   ctx.translate(shake.x, shake.y)
 
   // まわり・コート（ダブルスの横の帯も描く。判定はシングルスのコート）
-  ctx.fillStyle = C.out
-  roundRect(ctx, X(VIEW.x0), Y(VIEW.y0), (VIEW.x1 - VIEW.x0) * s, (VIEW.y1 - VIEW.y0) * s, 18)
+  const outX = X(VIEW.x0)
+  const outY = Y(VIEW.y0)
+  const outW = (VIEW.x1 - VIEW.x0) * s
+  const outH = (VIEW.y1 - VIEW.y0) * s
+  const outGrad = ctx.createLinearGradient(outX, outY, outX, outY + outH)
+  outGrad.addColorStop(0, '#194d38')
+  outGrad.addColorStop(0.5, '#215f46')
+  outGrad.addColorStop(1, '#194d38')
+  ctx.fillStyle = outGrad
+  roundRect(ctx, outX, outY, outW, outH, 18)
   ctx.fill()
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)'
+  ctx.lineWidth = 2
+  ctx.stroke()
+
   const A = COURT.ALLEY
-  ctx.fillStyle = C.court
-  ctx.fillRect(X(-A), Y(0), (COURT.W + A * 2) * s, COURT.L * s)
+  const cx0 = X(-A)
+  const cy0 = Y(0)
+  const cw = (COURT.W + A * 2) * s
+  const ch = COURT.L * s
+  const courtGrad = ctx.createLinearGradient(cx0, cy0, cx0, cy0 + ch)
+  courtGrad.addColorStop(0, '#2a7d56')
+  courtGrad.addColorStop(0.5, '#35986a')
+  courtGrad.addColorStop(1, '#2a7d56')
+  ctx.fillStyle = courtGrad
+  ctx.fillRect(cx0, cy0, cw, ch)
+  // オムニコート風のやわらかな芝・砂の帯（立体感）
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.035)'
+  const bands = 6
+  for (let i = 0; i < bands; i += 2) {
+    ctx.fillRect(cx0, cy0 + (ch / bands) * i, cw, ch / bands)
+  }
 
   // サービスのとき（ほんかく）：入れるべき対角のサービスコートを光らせる
   if (o.realRules && e.phase === 'serve' && e.opts.kind === 'versus') {
@@ -105,7 +136,7 @@ export function drawRally(ctx: CanvasRenderingContext2D, w: number, h: number, v
     // サーバーが x の大きい側なら、相手コートの x の小さい側
     const xs = half === 'high' ? 0 : COURT.W / 2
     const ys = server === 0 ? COURT.NET_Y - COURT.SERVICE : COURT.NET_Y
-    ctx.fillStyle = C.target
+    ctx.fillStyle = `rgba(216, 240, 74, ${0.18 + pulse * 0.12})`
     ctx.fillRect(X(xs), Y(ys), (COURT.W / 2) * s, COURT.SERVICE * s)
   }
 
@@ -136,14 +167,21 @@ export function drawRally(ctx: CanvasRenderingContext2D, w: number, h: number, v
   // ネットとネットポスト（ポストは外側で 12.80m の間隔。第10条）
   const ny = Y(COURT.NET_Y)
   const post = (12.8 - COURT.W) / 2
+  // ネットの影（コート上に奥行きを出す）
+  ctx.fillStyle = 'rgba(10, 32, 24, 0.24)'
+  ctx.fillRect(X(-post), ny + 0.08 * s, (COURT.W + post * 2) * s, 0.24 * s)
   ctx.fillStyle = C.net
-  ctx.fillRect(X(-post), ny - 0.08 * s, (COURT.W + post * 2) * s, 0.16 * s)
+  ctx.fillRect(X(-post), ny - 0.09 * s, (COURT.W + post * 2) * s, 0.18 * s)
   ctx.fillStyle = '#ffffff'
-  ctx.fillRect(X(-post), ny - 0.03 * s, (COURT.W + post * 2) * s, 0.06 * s)
+  ctx.fillRect(X(-post), ny - 0.035 * s, (COURT.W + post * 2) * s, 0.07 * s)
   for (const px of [-post, COURT.W + post]) {
     ctx.beginPath()
-    ctx.arc(X(px), ny, 0.18 * s, 0, Math.PI * 2)
+    ctx.arc(X(px), ny, 0.19 * s, 0, Math.PI * 2)
     ctx.fillStyle = C.net
+    ctx.fill()
+    ctx.beginPath()
+    ctx.arc(X(px) - 0.04 * s, ny - 0.04 * s, 0.06 * s, 0, Math.PI * 2)
+    ctx.fillStyle = 'rgba(255,255,255,0.45)'
     ctx.fill()
   }
 
@@ -164,13 +202,25 @@ export function drawRally(ctx: CanvasRenderingContext2D, w: number, h: number, v
   if (e.opts.kind === 'target') {
     const z = e.zone
     if (z && e.phase !== 'over') {
-      ctx.fillStyle = 'rgba(255, 241, 168, 0.3)'
-      ctx.fillRect(X(z.x0), Y(z.y0), (z.x1 - z.x0) * s, (z.y1 - z.y0) * s)
+      const zx = X(z.x0)
+      const zy = Y(z.y0)
+      const zw = (z.x1 - z.x0) * s
+      const zh = (z.y1 - z.y0) * s
+      ctx.fillStyle = `rgba(216, 240, 74, ${0.22 + pulse * 0.14})`
+      ctx.fillRect(zx, zy, zw, zh)
       ctx.strokeStyle = C.ball
-      ctx.lineWidth = Math.max(2, 0.07 * s)
+      ctx.lineWidth = Math.max(2.5, 0.08 * s)
       ctx.setLineDash([0.25 * s, 0.15 * s])
-      ctx.strokeRect(X(z.x0), Y(z.y0), (z.x1 - z.x0) * s, (z.y1 - z.y0) * s)
+      ctx.strokeRect(zx, zy, zw, zh)
       ctx.setLineDash([])
+      // 的の中心の小さな照準マーク
+      const zcx = zx + zw / 2
+      const zcy = zy + zh / 2
+      ctx.beginPath()
+      ctx.arc(zcx, zcy, (0.28 + pulse * 0.08) * s, 0, Math.PI * 2)
+      ctx.strokeStyle = `rgba(255, 241, 168, ${0.5 + pulse * 0.35})`
+      ctx.lineWidth = Math.max(1.5, 0.04 * s)
+      ctx.stroke()
     }
     // 外れた球の落ちた場所（×）。的とのずれが目で分かるように、次の球を送るまで残す
     const m = e.missAt
@@ -339,6 +389,20 @@ function drawPlayer(ctx: CanvasRenderingContext2D, X: Px, Y: Px, s: number, e: R
     ctx.fillStyle = '#4a3426'
     ctx.fill()
     ctx.stroke()
+  }
+
+  // スイングの風切り残像（フォロースルー中に弧を描く）
+  if (u > 0 && u < 0.85) {
+    const arcAlpha = (1 - u / 0.85) * 0.42
+    const reachR = (gripLen + faceLen * 0.65) * s
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(X(gx), Y(gy), reachR, impact, angle, toward * n < 0)
+    ctx.strokeStyle = cpu ? `rgba(63, 208, 143, ${arcAlpha})` : `rgba(255, 248, 210, ${arcAlpha})`
+    ctx.lineWidth = Math.max(3, faceLen * 0.42 * s * (1 - u * 0.5))
+    ctx.lineCap = 'round'
+    ctx.stroke()
+    ctx.restore()
   }
 
   // ラケット（比率はくずさない）

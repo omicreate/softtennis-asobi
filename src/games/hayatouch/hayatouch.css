@@ -133,11 +133,38 @@
   max-width: 420px;
   border-radius: 14px;
   display: block;
+  box-shadow: 0 4px 14px rgba(18, 48, 43, 0.22);
+  border: 2px solid rgba(18, 48, 43, 0.2);
 }
 .line-region {
   font-size: 2.1px;
   font-weight: 900;
   fill: #ffffff;
+}
+.line-scale {
+  font-size: 1.55px;
+  font-weight: 900;
+  fill: #12302b;
+  opacity: 0.72;
+}
+.line-scan {
+  pointer-events: none;
+  animation: hawkeye-scan 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+@keyframes hawkeye-scan {
+  0% {
+    transform: translateX(0);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(38px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .line-scan {
+    display: none;
+  }
 }
 .line-buttons {
   display: grid;

@@ -36,6 +36,37 @@ const HUD = 64
 /** 指より少し上にラケットを出す（指で隠れないように） */
 const FINGER_OFFSET = 14
 
+interface LiftBurst {
+  x: number
+  y: number
+  age: number
+  life: number
+  big: boolean
+}
+
+interface LiftSpark {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  age: number
+  life: number
+  color: string
+}
+
+interface LiftFxState {
+  bursts: LiftBurst[]
+  sparks: LiftSpark[]
+}
+
+const reduceMotion = () => {
+  try {
+    return matchMedia('(prefers-reduced-motion: reduce)').matches
+  } catch {
+    return false
+  }
+}
+
 export function LiftGame({ levels, paused, onRestart }: Props) {
   const stage = useStage()
   const play = usePlay()
@@ -44,6 +75,8 @@ export function LiftGame({ levels, paused, onRestart }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const game = useMemo<LiftState>(() => createLift(level), [level])
   const rand = useMemo(() => (contest ? mulberry32(contest.seed) : Math.random), [contest])
+  const fx = useRef<LiftFxState>({ bursts: [], sparks: [] })
+  const calm = useMemo(() => reduceMotion(), [])
   const noticeTimer = useRef(0)
   const [count, setCount] = useState(0)
   const [face, setFace] = useState<Face>('think')
@@ -80,8 +113,27 @@ export function LiftGame({ levels, paused, onRestart }: Props) {
         if (ev.type === 'pon') {
           sfx.pop(0.4 + Math.min(0.5, ev.count / 60))
           setCount(ev.count)
+          const big = ev.count % 10 === 0
+          fx.current.bursts.push({ x: game.ball.x, y: game.ball.y, age: 0, life: big ? 0.55 : 0.32, big })
+          if (!calm) {
+            const n = big ? 14 : 6
+            for (let i = 0; i < n; i++) {
+              // 見た目専用の火花なので、じゅんばんモード共有シード（rand）を消費しない
+              const a = Math.random() * Math.PI * 2
+              const sp = (big ? 28 : 16) * (0.4 + Math.random() * 0.7)
+              fx.current.sparks.push({
+                x: game.ball.x,
+                y: game.ball.y,
+                vx: Math.cos(a) * sp,
+                vy: Math.sin(a) * sp,
+                age: 0,
+                life: 0.28 + Math.random() * 0.2,
+                color: big ? '#d8f04a' : '#fff1a8',
+              })
+            }
+          }
           if (ev.count === 1) setNotice(null)
-          if (ev.count % 10 === 0) {
+          if (big) {
             sfx.ok()
             setFace('ok')
             setNotice({ title: `${ev.count}かい！`, sub: 'すごい！', face: 'ok', only: 0 })
@@ -105,9 +157,17 @@ export function LiftGame({ levels, paused, onRestart }: Props) {
           setOver({ count: ev.count, best })
         }
       }
+      for (const b of fx.current.bursts) b.age += dt
+      fx.current.bursts = fx.current.bursts.filter((b) => b.age < b.life)
+      for (const sp of fx.current.sparks) {
+        sp.age += dt
+        sp.x += sp.vx * dt
+        sp.y += sp.vy * dt
+      }
+      fx.current.sparks = fx.current.sparks.filter((sp) => sp.age < sp.life)
     }
     const ctx = canvasRef.current?.getContext('2d')
-    if (ctx) draw(ctx, stage.w, stage.h, view, game, play.paddles[0])
+    if (ctx) draw(ctx, stage.w, stage.h, view, game, play.paddles[0], fx.current)
   })
 
   const onPointer = (e: PointerEvent<HTMLCanvasElement>) => {
@@ -161,16 +221,23 @@ interface View {
   oy: number
 }
 
-function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: LiftState, look: PaddleLook) {
+function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: LiftState, look: PaddleLook, fx: LiftFxState) {
   const k = v.scale
   const X = (x: number) => v.ox + x * k
   const Y = (y: number) => v.oy + y * k
-  ctx.fillStyle = '#fff3d9'
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, h)
+  bgGrad.addColorStop(0, '#fff7e6')
+  bgGrad.addColorStop(1, '#f4e3c2')
+  ctx.fillStyle = bgGrad
   ctx.fillRect(0, 0, w, h)
-  // 場（コートの色と線）
+  // 場（コートの立体グラデーションと線）
   ctx.beginPath()
   ctx.roundRect(X(0), Y(0), FIELD_W * k, FIELD_H * k, 14)
-  ctx.fillStyle = '#2f8a5f'
+  const courtGrad = ctx.createLinearGradient(X(0), Y(0), X(0), Y(FIELD_H))
+  courtGrad.addColorStop(0, '#297a54')
+  courtGrad.addColorStop(0.5, '#349668')
+  courtGrad.addColorStop(1, '#297a54')
+  ctx.fillStyle = courtGrad
   ctx.fill()
   // サービスラインとセンターサービスライン（コートの一部に見えるように）
   ctx.strokeStyle = 'rgba(255,255,255,0.85)'
@@ -219,4 +286,23 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: L
   const bx = X(b.x)
   const by = Y(b.y) - b.z * k * 0.9
   drawSoftBall(ctx, bx, by, r)
+
+  // ポンッ！の波紋と光の粒
+  for (const bu of fx.bursts) {
+    const t = bu.age / bu.life
+    ctx.beginPath()
+    ctx.arc(X(bu.x), Y(bu.y), (BALL_R * 1.1 + t * (bu.big ? 16 : 9)) * k, 0, Math.PI * 2)
+    ctx.strokeStyle = bu.big ? `rgba(216, 240, 74, ${1 - t})` : `rgba(255, 241, 168, ${(1 - t) * 0.85})`
+    ctx.lineWidth = Math.max(2, (bu.big ? 4 : 2.5) * (1 - t))
+    ctx.stroke()
+  }
+  for (const sp of fx.sparks) {
+    const t = sp.age / sp.life
+    ctx.globalAlpha = 1 - t
+    ctx.fillStyle = sp.color
+    ctx.beginPath()
+    ctx.arc(X(sp.x), Y(sp.y), Math.max(2, 1.4 * k * (1 - t * 0.5)), 0, Math.PI * 2)
+    ctx.fill()
+  }
+  ctx.globalAlpha = 1
 }

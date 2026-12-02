@@ -11,18 +11,47 @@
 .home-hero {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, #ffffff 0%, #fff6e0 60%, rgba(216, 240, 74, 0.24) 100%);
+  border: 3px solid var(--pk-line);
+  box-shadow: 0 6px 0 var(--pk-line);
+  position: relative;
+  overflow: hidden;
+}
+.home-hero::after {
+  content: '';
+  position: absolute;
+  top: -30px;
+  right: -30px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(216, 240, 74, 0.35), transparent 70%);
+  pointer-events: none;
 }
 .home-pikuru {
   flex: none;
-  display: block;
-  width: clamp(100px, 30vw, 120px);
+  width: clamp(96px, 28vw, 120px);
   display: flex;
   justify-content: center;
+  position: relative;
+}
+.home-pikuru::before {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  width: 72%;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(18, 48, 43, 0.14);
 }
 .home-pikuru .hawk-cut {
-  height: clamp(120px, 36vw, 150px) !important;
+  height: clamp(118px, 34vw, 148px) !important;
   width: auto !important;
+  animation: hawk-idle 2.8s ease-in-out infinite;
+  position: relative;
 }
 .home-title {
   font-size: clamp(26px, 7.4vw, 40px);
@@ -56,14 +85,26 @@
   align-items: flex-start;
   gap: 4px;
   min-height: 150px;
-  padding: 10px 12px 12px;
+  padding: 12px 12px 14px;
   border-radius: var(--r-lg);
   background: var(--surface-2);
   border: 3px solid var(--pk-line);
   box-shadow: 0 5px 0 var(--pk-line);
   text-decoration: none;
-  transition: transform 0.1s var(--ease);
+  transition: transform 0.14s var(--ease), box-shadow 0.14s var(--ease);
   position: relative;
+}
+.game-card-duo {
+  background: linear-gradient(160deg, #ffffff 62%, rgba(255, 138, 61, 0.14));
+}
+.game-card-solo {
+  background: linear-gradient(160deg, #ffffff 62%, rgba(47, 138, 95, 0.14));
+}
+@media (hover: hover) {
+  .game-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 0 var(--pk-line);
+  }
 }
 .game-card:active {
   transform: translateY(4px);

@@ -131,7 +131,7 @@ export function Home() {
           <ul className="game-list">
             {GAMES.filter((g) => g.players === n && !g.adult).map((g) => (
               <li key={g.id}>
-                <GameCard g={g} tag={g.tag} best={progress.best[g.id]} medal={progress.medals[g.id] ?? 0} />
+                <GameCard g={g} className={n === 2 ? 'game-card-duo' : 'game-card-solo'} tag={g.tag} best={progress.best[g.id]} medal={progress.medals[g.id] ?? 0} />
               </li>
             ))}
           </ul>

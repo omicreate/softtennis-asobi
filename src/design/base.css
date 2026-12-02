@@ -14,7 +14,7 @@ body,
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: radial-gradient(circle at 50% 0%, #fffaf0 0%, var(--bg) 62%, #f5e2be 100%);
   color: var(--ink);
   font-family: var(--font);
   font-weight: 700;
@@ -93,8 +93,13 @@ img {
   box-shadow: none;
 }
 .btn-go {
-  background: var(--lime);
+  background: linear-gradient(180deg, #e5fa64 0%, var(--lime) 100%);
   border: 3px solid var(--pk-line);
+  box-shadow: 0 4px 0 var(--pk-line);
+}
+.btn-go:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--pk-line);
 }
 .btn-quiet {
   background: transparent;
@@ -250,14 +255,76 @@ img {
   z-index: 25;
   text-align: center;
 }
+.result-rays {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+.result-rays::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: repeating-conic-gradient(from 0deg, rgba(216, 240, 74, 0.16) 0deg 15deg, transparent 15deg 30deg);
+  animation: result-rays 18s linear infinite;
+}
 .result img,
 .result .hawk-cut {
   flex: none;
+}
+.result[data-face='ok'] .hawk-cut {
+  animation: hawk-cheer 1.35s var(--ease) infinite;
+}
+.result[data-face='oops'] .hawk-cut {
+  animation: hawk-wobble 1.8s var(--ease) infinite;
 }
 .result-title {
   font-size: 34px;
   font-weight: 900;
   line-height: 1.2;
+  animation: pop-in 0.32s var(--ease);
+}
+@keyframes result-rays {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes hawk-cheer {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  40% {
+    transform: translateY(-9px) scale(1.04);
+  }
+  70% {
+    transform: translateY(-2px) scale(0.99);
+  }
+}
+@keyframes hawk-wobble {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-3.5deg);
+  }
+  75% {
+    transform: rotate(3.5deg);
+  }
+}
+@keyframes hawk-idle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
 }
 .result-sub {
   font-size: 17px;

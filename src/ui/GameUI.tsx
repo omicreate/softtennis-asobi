@@ -124,9 +124,11 @@ export function Result({
       </button>
     )
   if (single) {
+    const f = face(0)
     return (
-      <div className="result result-single">
-        <HawkCut art={face(0)} height={150} />
+      <div className="result result-single" data-face={f}>
+        {f === 'ok' && <div className="result-rays" aria-hidden="true" />}
+        <HawkCut art={f} height={150} />
         <div className="result-title">{title(0)}</div>
         {sub && <div className="result-sub">{sub(0)}</div>}
         {extra}
@@ -145,9 +147,12 @@ export function Result({
   }
   return (
     <Both interactive>
-      {(side) => (
-        <div className="result">
-          <HawkCut art={face(side)} height={play.rewards.length || extra ? 72 : 120} />
+      {(side) => {
+        const f = face(side)
+        return (
+          <div className="result" data-face={f}>
+            {f === 'ok' && <div className="result-rays" aria-hidden="true" />}
+            <HawkCut art={f} height={play.rewards.length || extra ? 72 : 120} />
           <div className="result-title">{title(side)}</div>
           {sub && <div className="result-sub">{sub(side)}</div>}
           {extra}
@@ -161,8 +166,9 @@ export function Result({
             </a>
             {card(side)}
           </div>
-        </div>
-      )}
+          </div>
+        )
+      }}
     </Both>
   )
 }

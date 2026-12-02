@@ -219,6 +219,7 @@ export function RallyGame({ kind, levels, mode, target, games, cpu = false, paus
           }
           case 'bounce':
             sfx.bounce()
+            fx.bounce({ x: engine.ball.x, y: engine.ball.y })
             break
           case 'fault': {
             // ファーストサービスのフォールト：点は動かず、セカンドサービス

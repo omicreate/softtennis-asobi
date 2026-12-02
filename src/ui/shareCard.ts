@@ -86,10 +86,14 @@ export async function makeCard(d: CardData): Promise<Blob> {
   c.height = SIZE
   const ctx = c.getContext('2d')!
 
-  // 地
-  ctx.fillStyle = '#fff3d9'
+  // 地（あたたかなスタジアム背景グラデーション）
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, SIZE)
+  bgGrad.addColorStop(0, '#fff9ec')
+  bgGrad.addColorStop(1, '#f5e0ba')
+  ctx.fillStyle = bgGrad
   ctx.fillRect(0, 0, SIZE, SIZE)
-  ctx.fillStyle = 'rgba(255, 138, 61, 0.12)'
+  // さりげない背景ドット＆光輪
+  ctx.fillStyle = 'rgba(255, 138, 61, 0.11)'
   for (let i = 0; i < 9; i++) {
     ctx.beginPath()
     ctx.arc(90 + ((i * 137) % 900), 60 + ((i * 251) % 980), 26 + (i % 3) * 10, 0, Math.PI * 2)
@@ -102,35 +106,60 @@ export async function makeCard(d: CardData): Promise<Blob> {
   ctx.font = `900 50px ${FONT}`
   const nameW = ctx.measureText('ホークアイ先生とあそぼ').width
   ctx.beginPath()
-  ctx.roundRect(56, 52, nameW + 64, 92, 46)
+  ctx.roundRect(56, 58, nameW + 64, 92, 46)
+  ctx.fillStyle = 'rgba(18, 48, 43, 0.22)'
+  ctx.fill()
+  ctx.beginPath()
+  ctx.roundRect(56, 50, nameW + 64, 92, 46)
   ctx.fillStyle = '#d8f04a'
   ctx.fill()
   ctx.lineWidth = 6
   ctx.strokeStyle = '#154d36'
   ctx.stroke()
   ctx.fillStyle = '#154d36'
-  ctx.fillText('ホークアイ先生とあそぼ', 88, 116)
+  ctx.fillText('ホークアイ先生とあそぼ', 88, 114)
   const date = d.date ?? new Date()
   ctx.textAlign = 'right'
   ctx.fillStyle = '#4f6a5f'
   ctx.font = `700 38px ${FONT}`
   ctx.fillText(`${date.getFullYear()}.${date.getMonth() + 1}.${date.getDate()}`, SIZE - 60, 112)
 
-  // まんなか：コートの色の板に、ゲームの名前と結果
+  // まんなか：立体スタジアムコートの板に、ゲームの名前と結果
   const px = 56
   const py = 182
   const pw = SIZE - 112
   const ph = 560
+  // パネルのドロップシャドウ
+  ctx.beginPath()
+  ctx.roundRect(px, py + 12, pw, ph, 44)
+  ctx.fillStyle = 'rgba(18, 48, 43, 0.24)'
+  ctx.fill()
+
+  ctx.save()
   ctx.beginPath()
   ctx.roundRect(px, py, pw, ph, 44)
-  ctx.fillStyle = '#2f8a5f'
-  ctx.fill()
+  ctx.clip()
+  const panelGrad = ctx.createLinearGradient(px, py, px + pw, py + ph)
+  panelGrad.addColorStop(0, '#1f6f4c')
+  panelGrad.addColorStop(0.5, '#2f8a5f')
+  panelGrad.addColorStop(1, '#1e6645')
+  ctx.fillStyle = panelGrad
+  ctx.fillRect(px, py, pw, ph)
+  // さりげないコートのセンターサービスライン（ネット方向＝上へ伸びる）＆サービスライン装飾
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.05)'
+  ctx.fillRect(px, py, pw, ph * 0.26)
+  ctx.fillRect(px, py + ph * 0.52, pw, ph * 0.24)
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.16)'
+  ctx.fillRect(px + pw / 2 - 4, py, 8, ph - 154)
+  ctx.fillStyle = 'rgba(255,255,255,0.88)'
+  ctx.fillRect(px + 5, py + ph - 154, pw - 10, 8)
+  ctx.restore()
+
+  ctx.beginPath()
+  ctx.roundRect(px, py, pw, ph, 44)
   ctx.lineWidth = 10
   ctx.strokeStyle = '#ffffff'
   ctx.stroke()
-  // サービスラインの線（飾り）
-  ctx.fillStyle = 'rgba(255,255,255,0.85)'
-  ctx.fillRect(px + 5, py + ph - 154, pw - 10, 8)
 
   ctx.textAlign = 'left'
   ctx.fillStyle = '#d8f04a'
