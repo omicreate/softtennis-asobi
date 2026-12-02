@@ -96,6 +96,49 @@ function ParentsBody() {
         </ul>
       </section>
 
+      <section className="par-card par-sister" aria-labelledby="par-sister">
+        <h2 id="par-sister">姉妹アプリ：ソフトテニスIQ（無料）</h2>
+        <p>部活や試合でステップアップしたい中高生・保護者・顧問の方向けの学習アプリです（登録不要・無料）。</p>
+        <div className="par-sister-links">
+          <a
+            className="par-sister-item"
+            href="https://omicreate.github.io/softtennis-iq/?src=st_asobi#/type"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <b>
+              30タイプ診断＆用具ガイド <span aria-hidden="true">↗</span>
+              <span className="sr-only">（新しいタブで開きます）</span>
+            </b>
+            <span>1分診断でプレースタイルと合うラケットの目安が分かります</span>
+          </a>
+          <a
+            className="par-sister-item"
+            href="https://omicreate.github.io/softtennis-iq/?src=st_asobi#/drill"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <b>
+              ルールドリル <span aria-hidden="true">↗</span>
+              <span className="sr-only">（新しいタブで開きます）</span>
+            </b>
+            <span>試合の正審・副審で迷わないルールを楽しく練習できます</span>
+          </a>
+          <a
+            className="par-sister-item"
+            href="https://omicreate.github.io/softtennis-iq/?src=st_asobi#/advisor"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <b>
+              顧問・保護者サポート <span aria-hidden="true">↗</span>
+              <span className="sr-only">（新しいタブで開きます）</span>
+            </b>
+            <span>練習メニュー作成・安全管理の基本・新入生向けの用具案内プリント</span>
+          </a>
+        </div>
+      </section>
+
       <section className="par-card" aria-labelledby="par-rec">
         <h2 id="par-rec">この端末の記録</h2>
         <p className="par-sum">
