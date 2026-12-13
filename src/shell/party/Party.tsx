@@ -21,6 +21,7 @@ import { Handoff } from '../../ui/Handoff'
 import { HowToSheet } from '../../ui/HowToSheet'
 import { Hawk } from '../../ui/Hawk'
 import { HawkCut } from '../../ui/hawkArt'
+import { UiIcon } from '../../ui/UiIcon'
 import { ShareSheet } from '../../ui/ShareSheet'
 import { formatValue, gameById, GAMES } from '../games'
 import type { GameId } from '../games'
@@ -573,7 +574,7 @@ function Final({ run, rewards, onAgain, onShare }: { run: Run; rewards: Reward[]
           ホームへ
         </a>
         <button className="btn result-share" aria-label="きねんカード（おうちの人と いっしょに）" onClick={onShare}>
-          📸
+          <UiIcon name="camera" size={26} />
         </button>
       </div>
     </section>

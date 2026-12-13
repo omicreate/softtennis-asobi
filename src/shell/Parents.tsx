@@ -216,7 +216,7 @@ function ParentsBody() {
         ) : (
           <p>公開版（{PUBLIC_URL}）で開くと、ここからURLを送れます。</p>
         )}
-        <p className="par-note">ゲームの結果画面の 📸 からは、名前の入らない「きねんカード」の画像を作れます（作る前にこの確認が出ます）。</p>
+        <p className="par-note">ゲームの結果画面のカメラボタンからは、名前の入らない「きねんカード」の画像を作れます（作る前にこの確認が出ます）。</p>
       </section>
 
       <section className="par-card" aria-labelledby="par-reset">

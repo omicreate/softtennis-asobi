@@ -27,6 +27,10 @@
   background: var(--surface-2);
   box-shadow: var(--shadow);
   touch-action: none;
+  transition: transform 0.14s var(--ease-spring), background-color 0.12s var(--ease);
+}
+.flash-pad:active {
+  transform: scale(0.985);
 }
 .flash-sensei {
   margin-bottom: -18px;
@@ -73,7 +77,19 @@
 .flash-pad[data-state='go'] .flash-ball {
   background: var(--lime);
   border-color: var(--pk-line);
-  transform: scale(1.08);
+  transform: scale(1.1);
+  box-shadow: 0 0 0 12px rgba(216, 240, 74, 0.36);
+  animation: flash-go-pulse 0.55s var(--ease-spring) infinite alternate;
+}
+@keyframes flash-go-pulse {
+  from {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 8px rgba(216, 240, 74, 0.42);
+  }
+  to {
+    transform: scale(1.14);
+    box-shadow: 0 0 0 18px rgba(216, 240, 74, 0.1);
+  }
 }
 .flash-pad[data-state='go'] .flash-ball i,
 .flash-pad[data-state='done'] .flash-ball i {
@@ -85,6 +101,19 @@
 }
 .flash-pad[data-state='locked'] {
   background: var(--surface);
+  animation: flash-shake 0.28s var(--ease);
+}
+@keyframes flash-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-7px);
+  }
+  75% {
+    transform: translateX(7px);
+  }
 }
 .flash-pad[data-state='locked'] .flash-ball {
   opacity: 0.4;
@@ -195,4 +224,5 @@
 .line-mark {
   font-size: 18px;
   font-weight: 900;
+  animation: pop-in 0.22s var(--ease-spring);
 }

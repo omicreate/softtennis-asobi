@@ -3,8 +3,9 @@
  * メダルを とると ほしが もらえる（どう・ぎん 1こ、きん 2こ）。
  */
 import { medalCount, useProgress } from '../core/progress'
-import { MEDAL_GAMES, MEDAL_MARK, MEDAL_NAME, MEDAL_RULES, MEDAL_STARS, nextGoal, recordText } from '../core/records'
+import { MEDAL_GAMES, MEDAL_NAME, MEDAL_RULES, MEDAL_STARS, nextGoal, recordText } from '../core/records'
 import { GameIcon } from '../ui/GameIcon'
+import { UiIcon, medalIconName } from '../ui/UiIcon'
 import { gameById } from './games'
 import { href } from './route'
 import './setup.css'
@@ -22,11 +23,12 @@ export function Records() {
         </a>
         <h1 className="col-title">きろく と メダル</h1>
         <span className="star-pill" aria-label={`メダル ${total}`} data-testid="medal-total">
-          🏅 {total}
+          <UiIcon name="medal" size={18} /> {total}
         </span>
       </header>
       <p className="rec-lead">
-        ひとりで あそぶ ゲームで、じぶんの きろくを のばそう。メダルを とると ほしが もらえるよ（どう・ぎん ⭐1、きん ⭐{MEDAL_STARS[3]}）。
+        ひとりで あそぶ ゲームで、じぶんの きろくを のばそう。メダルを とると ほしが もらえるよ（どう・ぎん <UiIcon name="star" size={15} />1、きん <UiIcon name="star" size={15} />
+        {MEDAL_STARS[3]}）。
       </p>
       <ul className="rec-list">
         {MEDAL_GAMES.map((id) => {
@@ -49,7 +51,7 @@ export function Records() {
                 <span className="rec-medals" aria-label={got ? `${MEDAL_NAME[got]}メダル` : 'メダル なし'}>
                   {[1, 2, 3].map((m) => (
                     <span key={m} className="rec-medal" data-on={got >= m || undefined}>
-                      {MEDAL_MARK[m]}
+                      <UiIcon name={medalIconName(m)} size={24} />
                     </span>
                   ))}
                 </span>

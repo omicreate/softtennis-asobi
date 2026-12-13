@@ -10,6 +10,7 @@ import { speak } from '../core/speak'
 import { HowToSheet } from '../ui/HowToSheet'
 import { PaddleIcon, PaddlePicker } from '../ui/PaddleIcon'
 import { Hawk } from '../ui/Hawk'
+import { UiIcon } from '../ui/UiIcon'
 import type { GameInfo } from './games'
 import { href } from './route'
 import './setup.css'
@@ -42,7 +43,7 @@ export function SoloSetup({ game }: { game: GameInfo }) {
         <Hawk face={game.face} size={88} />
         <p>{game.howto}</p>
         <button className="btn btn-small" aria-label="せつめいを よみあげる" onClick={() => speak(game.howto)}>
-          🗣️
+          <UiIcon name="speakOn" size={20} />
         </button>
       </div>
 
@@ -113,7 +114,9 @@ export function SoloSetup({ game }: { game: GameInfo }) {
       </a>
       {game.party && (
         <a className="btn solo-party" href={href('party', game.id)} data-testid="solo-party" onClick={unlockAudio}>
-          👥 みんなで じゅんばんに しょうぶ
+          <span className="solo-party-head">
+            <UiIcon name="users" size={20} /> みんなで じゅんばんに しょうぶ
+          </span>
           <small>1だいを まわして、この ゲームの きろくで くらべる</small>
         </a>
       )}

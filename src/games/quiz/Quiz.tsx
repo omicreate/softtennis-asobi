@@ -15,6 +15,7 @@ import { Half } from '../../core/Stage'
 import { Notice, Result, Scores } from '../../ui/GameUI'
 import type { NoticeData } from '../../ui/GameUI'
 import { HawkCut } from '../../ui/hawkArt'
+import { UiIcon } from '../../ui/UiIcon'
 import { usePlay } from '../../shell/playContext'
 import { Pic } from './pics'
 import { pickRound } from './pick'
@@ -147,7 +148,7 @@ export function Quiz({ levels, paused, onRestart }: Props) {
                 <HawkCut art={reveal ? (roundWinner === side ? 'ok' : 'oops') : 'think'} height={58} className="quiz-host" />
                 {kids && (
                   <button className="quiz-speak" aria-label="もんだいを よみあげる" onClick={() => speak(speech(a))}>
-                    🗣️
+                    <UiIcon name="speakOn" size={18} />
                   </button>
                 )}
                 <span>{phase === 'intro' ? '…' : a.q.prompt}</span>

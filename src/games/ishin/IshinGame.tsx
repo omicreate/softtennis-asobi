@@ -24,6 +24,7 @@ import { RewardList } from '../../ui/GameUI'
 import { Handoff } from '../../ui/Handoff'
 import { HowToSheet } from '../../ui/HowToSheet'
 import { HawkCut } from '../../ui/hawkArt'
+import { UiIcon } from '../../ui/UiIcon'
 import { ShareSheet } from '../../ui/ShareSheet'
 import { NisePic } from '../nise/pics'
 import { Pic } from '../quiz/pics'
@@ -258,7 +259,7 @@ export function IshinGame() {
           <HawkCut art="ok" height={92} />
           <p>おなじ しつもんに、ペアの ふたりが こっそり こたえるよ。おなじ こたえなら「いしんでんしん！」 せいかいは ないよ。</p>
           <button className="btn btn-small" aria-label="せつめいを よみあげる" onClick={() => speak(PHRASES.ishinIntro)}>
-            🗣️
+            <UiIcon name="speakOn" size={20} />
           </button>
         </div>
 
@@ -547,7 +548,7 @@ export function IshinGame() {
               おわる
             </a>
             <button className="btn result-share" aria-label="きねんカード（おうちの人と いっしょに）" onClick={() => setShare(true)} data-testid="share-btn">
-              📸
+              <UiIcon name="camera" size={26} />
             </button>
           </div>
         </section>

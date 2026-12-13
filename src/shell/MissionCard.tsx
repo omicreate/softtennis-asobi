@@ -5,6 +5,7 @@ import { todayMissions, useProgress } from '../core/progress'
 import { unlockAudio } from '../core/sound'
 import { speak } from '../core/speak'
 import { PHRASES } from '../core/voiceLines'
+import { UiIcon } from '../ui/UiIcon'
 
 const WEEK = ['にち', 'げつ', 'か', 'すい', 'もく', 'きん', 'ど']
 
@@ -35,10 +36,10 @@ export function MissionCard() {
             speak([PHRASES.missions, ...defs.map((d) => d.text)])
           }}
         >
-          🗣️
+          <UiIcon name="speakOn" size={20} />
         </button>
         <a className="star-pill" href="#/collection" aria-label={`ほし ${p.stars}こ（きせかえへ）`} data-testid="home-stars">
-          ⭐ {p.stars}
+          <UiIcon name="star" size={18} /> {p.stars}
         </a>
       </div>
       <ul className="mission-list">
@@ -48,15 +49,35 @@ export function MissionCard() {
           return (
             <li key={d.id} data-done={done || undefined}>
               <span className="mission-check" aria-hidden>
-                {done ? '✓' : ''}
+                {done ? <UiIcon name="check" size={14} /> : ''}
               </span>
               <span className="mission-text">{d.text}</span>
-              <span className="mission-prog">{done ? '⭐+1' : d.need > 1 ? `${v}/${d.need}` : ''}</span>
+              <span className="mission-prog">
+                {done ? (
+                  <>
+                    <UiIcon name="star" size={14} /> +1
+                  </>
+                ) : d.need > 1 ? (
+                  `${v}/${d.need}`
+                ) : (
+                  ''
+                )}
+              </span>
             </li>
           )
         })}
       </ul>
-      <p className="mission-bonus">{state.bonus ? `ぜんぶ クリア！ ⭐+${BONUS_STARS} もらったよ` : `3つ ぜんぶ クリアで ⭐+${BONUS_STARS}`}</p>
+      <p className="mission-bonus">
+        {state.bonus ? (
+          <>
+            ぜんぶ クリア！ <UiIcon name="star" size={15} />+{BONUS_STARS} もらったよ
+          </>
+        ) : (
+          <>
+            3つ ぜんぶ クリアで <UiIcon name="star" size={15} />+{BONUS_STARS}
+          </>
+        )}
+      </p>
       <div className="stamps" aria-label={`スタンプ ${p.days.length}こ`}>
         {week.map((w) => (
           <span

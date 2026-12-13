@@ -53,10 +53,14 @@
   animation: hawk-idle 2.8s ease-in-out infinite;
   position: relative;
 }
+.home-hero > div {
+  min-width: 0;
+  flex: 1;
+}
 .home-title {
-  font-size: clamp(26px, 7.4vw, 40px);
+  font-size: clamp(21px, 6vw, 38px);
   font-weight: 900;
-  line-height: 1.15;
+  line-height: 1.18;
   white-space: nowrap;
   color: var(--pk-line);
 }
@@ -171,6 +175,14 @@
   background: var(--surface-2);
   box-shadow: var(--shadow);
   font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.14s var(--ease-spring), box-shadow 0.12s var(--ease);
+}
+.toggle:active {
+  transform: translateY(2px) scale(0.97);
+  box-shadow: none;
 }
 .toggle[aria-pressed='false'] {
   color: var(--mute);
@@ -233,7 +245,8 @@
   color: var(--pk-line);
 }
 .mission-speak {
-  min-height: 40px;
+  min-height: 44px;
+  min-width: 44px;
   padding: 4px 12px;
 }
 .mission-card .star-pill {

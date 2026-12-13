@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { inAppName, isStandalone } from '../core/browser'
 import { WELCOME_STARS } from '../core/items'
 import { medalCount, takeWelcome, useProgress } from '../core/progress'
-import { MEDAL_MARK, MEDAL_RULES, recordText } from '../core/records'
+import { MEDAL_RULES, recordText } from '../core/records'
 import { setSettings, useSettings } from '../core/settings'
 import { unlockAudio } from '../core/sound'
 import { speak } from '../core/speak'
@@ -10,6 +10,7 @@ import { PHRASES } from '../core/voiceLines'
 import { Hawk } from '../ui/Hawk'
 import { GameIcon } from '../ui/GameIcon'
 import { HawkCut } from '../ui/hawkArt'
+import { UiIcon, medalIconName } from '../ui/UiIcon'
 import { gameById, GAMES } from './games'
 import type { GameInfo } from './games'
 import { MissionCard } from './MissionCard'
@@ -48,7 +49,7 @@ function GameCard({ g, best, medal, tag, className = '' }: { g: GameInfo; best?:
         <span className="game-desc">{g.desc}</span>
         {rule && best !== undefined && (
           <span className="game-best" data-testid={`best-${g.id}`}>
-            {MEDAL_MARK[medal] || '🎯'} {recordText(g.id, best)}
+            <UiIcon name={medal > 0 ? medalIconName(medal) : 'target'} size={15} /> {recordText(g.id, best)}
           </span>
         )}
       </span>
@@ -83,10 +84,10 @@ export function Home() {
           <p className="home-lead">ひとりでも ふたりでも みんなでも あそべるよ</p>
           <div className="home-hero-btns">
             <a className="btn btn-small home-dress" href="#/collection" onClick={unlockAudio}>
-              👕 きせかえ
+              <UiIcon name="shirt" size={18} /> きせかえ
             </a>
             <a className="btn btn-small home-dress" href="#/records" onClick={unlockAudio} data-testid="records-link">
-              🏅 きろく {medalCount(progress) > 0 ? medalCount(progress) : ''}
+              <UiIcon name="medal" size={18} /> きろく {medalCount(progress) > 0 ? medalCount(progress) : ''}
             </a>
           </div>
         </div>
@@ -182,10 +183,10 @@ export function Home() {
 
       <section className="home-toggles" aria-label="せってい">
         <button className="toggle" aria-pressed={settings.sound} onClick={() => setSettings({ sound: !settings.sound })}>
-          <span aria-hidden>{settings.sound ? '🔊' : '🔇'}</span> おと {settings.sound ? 'あり' : 'なし'}
+          <UiIcon name={settings.sound ? 'soundOn' : 'soundOff'} size={20} /> おと {settings.sound ? 'あり' : 'なし'}
         </button>
         <button className="toggle" aria-pressed={settings.speak} onClick={() => setSettings({ speak: !settings.speak })}>
-          <span aria-hidden>{settings.speak ? '🗣️' : '🤐'}</span> よみあげ {settings.speak ? 'あり' : 'なし'}
+          <UiIcon name={settings.speak ? 'speakOn' : 'speakOff'} size={20} /> よみあげ {settings.speak ? 'あり' : 'なし'}
         </button>
       </section>
 
@@ -198,7 +199,9 @@ export function Home() {
           <div className="welcome" role="dialog" aria-label="はじめての プレゼント" onClick={(e) => e.stopPropagation()}>
             <HawkCut art="ok" height={120} />
             <p className="welcome-title">はじめての プレゼント！</p>
-            <p className="welcome-stars">⭐ × {WELCOME_STARS}</p>
+            <p className="welcome-stars">
+              <UiIcon name="star" size={30} /> × {WELCOME_STARS}
+            </p>
             <p className="welcome-sub">ほしで ラケットの いろや かたちと こうかん できるよ</p>
             <div className="welcome-actions">
               <button
@@ -209,7 +212,7 @@ export function Home() {
                   speak(PHRASES.welcome)
                 }}
               >
-                🗣️
+                <UiIcon name="speakOn" size={20} />
               </button>
               <button className="btn btn-go" onClick={() => setWelcome(false)}>
                 ありがとう！

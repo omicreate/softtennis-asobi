@@ -1,13 +1,14 @@
 /** ゲーム画面で共通に使う部品（知らせ・点数・結果・メニュー） */
 import type { ReactNode } from 'react'
 import type { Reward } from '../core/progress'
-import { MEDAL_MARK, MEDAL_NAME } from '../core/records'
+import { MEDAL_NAME } from '../core/records'
 import { gameById } from '../shell/games'
 import { Both, Half } from '../core/Stage'
 import type { Side } from '../core/players'
 import { usePlay } from '../shell/playContext'
 import type { Face } from './Hawk'
 import { HawkCut } from './hawkArt'
+import { UiIcon, medalIconName } from './UiIcon'
 
 export interface NoticeData {
   title: string
@@ -59,7 +60,9 @@ export function Scores({ score, games }: { score: [number, number]; games?: [num
     <Both>
       {(side) => (
         <div className="score-pill" data-side={side} aria-label={`${side === 0 ? 'オレンジ' : 'あお'} ${score[side]}てん${games ? `、ゲーム ${games[side]}` : ''}`}>
-          {score[side]}
+          <span key={score[side]} className="score-num">
+            {score[side]}
+          </span>
           {games && <small className="score-games">G{games[side]}</small>}
         </div>
       )}
@@ -71,15 +74,28 @@ export function Scores({ score, games }: { score: [number, number]; games?: [num
 export function rewardText(r: Reward): string {
   switch (r.type) {
     case 'mission':
-      return `⭐+${r.stars} ミッション クリア！`
+      return `+${r.stars} ミッション クリア！`
     case 'bonus':
-      return `⭐+${r.stars} きょうの ミッション ぜんぶ クリア！`
+      return `+${r.stars} きょうの ミッション ぜんぶ クリア！`
     case 'item':
-      return `🎁 「${r.item.label}」を もらった！`
+      return `「${r.item.label}」を もらった！`
     case 'welcome':
-      return `🎁 はじめての プレゼント ⭐${r.stars}`
+      return `はじめての プレゼント ほし${r.stars}こ`
     case 'medal':
-      return `${MEDAL_MARK[r.medal]} ${gameById(r.game)?.title ?? ''}で ${MEDAL_NAME[r.medal]}メダル！ ⭐+${r.stars}`
+      return `${gameById(r.game)?.title ?? ''}で ${MEDAL_NAME[r.medal]}メダル！ +${r.stars}`
+  }
+}
+
+function rewardIcon(r: Reward) {
+  switch (r.type) {
+    case 'mission':
+    case 'bonus':
+      return <UiIcon name="star" size={16} />
+    case 'item':
+    case 'welcome':
+      return <UiIcon name="gift" size={16} />
+    case 'medal':
+      return <UiIcon name={medalIconName(r.medal)} size={16} />
   }
 }
 
@@ -88,7 +104,10 @@ export function RewardList({ rewards }: { rewards: Reward[] }) {
   return (
     <ul className="rewards" data-testid="rewards">
       {rewards.map((r, i) => (
-        <li key={i}>{rewardText(r)}</li>
+        <li key={i} style={{ animationDelay: `${i * 80}ms` }}>
+          {rewardIcon(r)}
+          <span>{rewardText(r)}</span>
+        </li>
       ))}
     </ul>
   )
@@ -120,7 +139,7 @@ export function Result({
         data-testid="share-btn"
         onClick={() => play.share?.({ side, title: title(side), sub: sub?.(side), face: face(side) })}
       >
-        📸
+        <UiIcon name="camera" size={26} />
       </button>
     )
   if (single) {
@@ -199,7 +218,7 @@ export function GameMenu({
           ？
         </button>
         <button className="mid-btn" onClick={onOpen} aria-label="メニュー（いちじていし）">
-          ⏸
+          <UiIcon name="pause" size={22} />
         </button>
       </div>
       {open && (

@@ -71,6 +71,12 @@ img {
   white-space: nowrap;
 }
 
+.ui-icon {
+  display: inline-block;
+  vertical-align: -0.18em;
+  flex: none;
+}
+
 /* ---------- ボタン ---------- */
 .btn {
   min-height: var(--tap);
@@ -85,11 +91,11 @@ img {
   background: var(--surface-2);
   color: var(--ink);
   box-shadow: var(--shadow);
-  transition: transform 0.1s var(--ease);
+  transition: transform 0.14s var(--ease-spring), box-shadow 0.12s var(--ease);
   text-decoration: none;
 }
 .btn:active {
-  transform: translateY(3px);
+  transform: translateY(3px) scale(0.98);
   box-shadow: none;
 }
 .btn-go {
@@ -98,7 +104,7 @@ img {
   box-shadow: 0 4px 0 var(--pk-line);
 }
 .btn-go:active {
-  transform: translateY(4px);
+  transform: translateY(4px) scale(0.98);
   box-shadow: 0 0 0 var(--pk-line);
 }
 .btn-quiet {
@@ -234,6 +240,21 @@ img {
   box-shadow: var(--shadow);
   font-variant-numeric: tabular-nums;
   z-index: 10;
+}
+.score-num {
+  display: inline-block;
+  animation: score-bump 0.28s var(--ease-spring);
+}
+@keyframes score-bump {
+  0% {
+    transform: scale(0.75);
+  }
+  60% {
+    transform: scale(1.24);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 .score-pill[data-side='0'] {
   background: var(--p0);
@@ -397,10 +418,13 @@ img {
   background: var(--lime);
   border: 2px solid var(--pk-line);
   border-radius: var(--r-pill);
-  padding: 2px 14px;
+  padding: 4px 14px;
   font-size: 15px;
   font-weight: 900;
-  animation: pop-in 0.3s var(--ease);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  animation: pop-in 0.3s var(--ease-spring) both;
 }
 .result-share {
   min-width: var(--tap);
@@ -417,6 +441,9 @@ img {
   font-size: 20px;
   font-weight: 900;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-variant-numeric: tabular-nums;
 }
 

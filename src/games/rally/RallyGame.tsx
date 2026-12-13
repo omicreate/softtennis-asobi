@@ -211,7 +211,8 @@ export function RallyGame({ kind, levels, mode, target, games, cpu = false, paus
             if (cpu) {
               setRallyNow(rallyHits.current)
               if (rallyHits.current % 5 === 0) {
-                fx.celebrate({ x: engine.ball.x, y: engine.ball.y })
+                sfx.combo(Math.floor(rallyHits.current / 5))
+                fx.celebrate({ x: engine.ball.x, y: engine.ball.y }, `${rallyHits.current}かい！`)
                 setRallyBeat((b) => b + 1)
               }
             }
@@ -251,9 +252,9 @@ export function RallyGame({ kind, levels, mode, target, games, cpu = false, paus
           }
           case 'shot':
             if (ev.ok) {
-              sfx.ok()
               streak.current += 1
               const n = streak.current
+              sfx.combo(n)
               setBestStreak((b) => Math.max(b, n))
               // 入った場所で はじけて、その球の得点（れんぞくの数とボーナスは下の知らせに出す）
               if (ev.at) fx.celebrate(ev.at, `+${ev.points}`)

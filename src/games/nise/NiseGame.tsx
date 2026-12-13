@@ -21,6 +21,7 @@ import { RewardList } from '../../ui/GameUI'
 import { Handoff } from '../../ui/Handoff'
 import { HowToSheet } from '../../ui/HowToSheet'
 import { HawkCut } from '../../ui/hawkArt'
+import { UiIcon } from '../../ui/UiIcon'
 import { ShareSheet } from '../../ui/ShareSheet'
 import { dealRound, judgeOutcome, majorityWord, MIN_PLAYERS, pairOf, starsFor, tally, TALK_HINTS, TALK_TIMES, TIE_TIME, VOTE_MODES, wolfWord, wordFor } from './nise'
 import type { NiseRound, Outcome, VoteMode } from './nise'
@@ -254,7 +255,7 @@ export function NiseGame() {
           <HawkCut art="think" height={92} />
           <p>ひとりだけ おだいが ちがう「にせホークアイ先生」が いるよ。はなして、せーので ゆびさし！ にせホークアイ先生は、じぶんが にせものだと しらないよ。</p>
           <button className="btn btn-small" aria-label="せつめいを よみあげる" onClick={() => speak(PHRASES.niseIntro)}>
-            🗣️
+            <UiIcon name="speakOn" size={20} />
           </button>
         </div>
 
@@ -379,7 +380,9 @@ export function NiseGame() {
             <HawkCut art="think" height={80} />
             <div>
               <p className="nise-hint-title">はなす ヒント</p>
-              <p className="nise-hint-text">💬 {TALK_HINTS[deck][hint % TALK_HINTS[deck].length]}</p>
+              <p className="nise-hint-text">
+                <UiIcon name="chat" size={16} /> {TALK_HINTS[deck][hint % TALK_HINTS[deck].length]}
+              </p>
             </div>
             <button className="btn btn-small" aria-label="つぎの ヒント" onClick={() => setHint((h) => h + 1)}>
               ▶
@@ -390,7 +393,7 @@ export function NiseGame() {
               {paused ? '▶ つづける' : '⏸ とめる'}
             </button>
             <button className="btn" onClick={() => setPicking(true)} data-testid="nise-recheck">
-              👀 おだいを みなおす
+              <UiIcon name="eye" size={20} /> おだいを みなおす
             </button>
             <button className="btn btn-go" onClick={toCount} data-testid="nise-to-point">
               ゆびさしへ
@@ -439,7 +442,7 @@ export function NiseGame() {
             }}
             data-testid="nise-seno"
           >
-            👉 せーの！
+            <UiIcon name="point" size={22} /> せーの！
           </button>
         </section>
       )}
@@ -628,7 +631,7 @@ export function NiseGame() {
               おわる
             </a>
             <button className="btn result-share" aria-label="きねんカード（おうちの人と いっしょに）" onClick={() => setShare(true)} data-testid="share-btn">
-              📸
+              <UiIcon name="camera" size={26} />
             </button>
           </div>
         </section>

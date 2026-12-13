@@ -6,6 +6,7 @@
 import { getSettings } from './settings'
 
 let ctx: AudioContext | null = null
+let masterOut: AudioNode | null = null
 
 /** 音を鳴らす土台（効果音と声で共通。設定に関係なく作る） */
 export function audioContext(): AudioContext | null {
@@ -13,6 +14,19 @@ export function audioContext(): AudioContext | null {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
     if (!AC) return null
     ctx = new AC()
+    // 連続ヒット時の音割れ・耳疲れを防ぐ軽量リミッター
+    if (typeof ctx.createDynamicsCompressor === 'function') {
+      const comp = ctx.createDynamicsCompressor()
+      comp.threshold.value = -10
+      comp.knee.value = 12
+      comp.ratio.value = 6
+      comp.attack.value = 0.003
+      comp.release.value = 0.15
+      comp.connect(ctx.destination)
+      masterOut = comp
+    } else {
+      masterOut = ctx.destination
+    }
   }
   if (ctx.state === 'suspended') void ctx.resume()
   return ctx
@@ -76,7 +90,7 @@ function play(name: SfxName, vol = 1, rate = 1) {
   src.playbackRate.value = rate
   const gain = a.createGain()
   gain.gain.value = vol
-  src.connect(gain).connect(a.destination)
+  src.connect(gain).connect(masterOut ?? a.destination)
   src.start()
 }
 
@@ -112,5 +126,10 @@ export const sfx = {
   /** 勝ち・記録 */
   fanfare() {
     play('fanfare', 0.9)
+  },
+  /** 連続成功・コンボ（回数が増えるほど少し高音で気持ちよく） */
+  combo(streak: number) {
+    const rate = 1 + Math.min(0.28, Math.max(0, streak - 1) * 0.05)
+    play('ok', 0.92, rate)
   },
 }

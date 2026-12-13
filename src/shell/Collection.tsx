@@ -14,6 +14,7 @@ import type { AccessoryId } from '../ui/accessories'
 import { PaddleIcon } from '../ui/PaddleIcon'
 import type { DesignId, PaddleShape } from '../ui/paddleArt'
 import { HawkCut } from '../ui/hawkArt'
+import { UiIcon } from '../ui/UiIcon'
 import './setup.css'
 import './collection.css'
 
@@ -71,7 +72,7 @@ export function Collection() {
         </a>
         <h1 className="col-title">きせかえ</h1>
         <span className="star-pill" aria-label={`ほし ${progress.stars}こ`} data-testid="stars">
-          ⭐ {progress.stars}
+          <UiIcon name="star" size={18} /> {progress.stars}
         </span>
       </header>
 
@@ -109,7 +110,25 @@ export function Collection() {
                 <ItemArt item={item} mine={mine} />
                 <span className="col-label">{item.label}</span>
                 <span className="col-status">
-                  {have ? (on ? (item.kind === 'wear' ? 'つけてる ✓' : 'つかってる ✓') : item.kind === 'wear' ? 'つける' : 'つかう') : item.special ? `🔒 ${SPECIAL_TEXT[item.special]}` : `⭐ ${item.price}`}
+                  {have ? (
+                    on ? (
+                      <>
+                        {item.kind === 'wear' ? 'つけてる' : 'つかってる'} <UiIcon name="check" size={14} />
+                      </>
+                    ) : item.kind === 'wear' ? (
+                      'つける'
+                    ) : (
+                      'つかう'
+                    )
+                  ) : item.special ? (
+                    <>
+                      <UiIcon name="lock" size={14} /> {SPECIAL_TEXT[item.special]}
+                    </>
+                  ) : (
+                    <>
+                      <UiIcon name="star" size={14} /> {item.price}
+                    </>
+                  )}
                 </span>
                 {!have && item.special && specialMet(item.special, progress) && <span className="col-status">もうすぐ！</span>}
               </button>
@@ -130,7 +149,8 @@ export function Collection() {
           <div className="col-ask" role="dialog" aria-label="こうかん" onClick={(e) => e.stopPropagation()}>
             <ItemArt item={ask} mine={mine} big />
             <p className="col-ask-text">
-              ⭐{ask.price} と「{ask.label}」を こうかんする？
+              <UiIcon name="star" size={18} />
+              {ask.price} と「{ask.label}」を こうかんする？
             </p>
             {progress.stars < ask.price ? (
               <p className="col-ask-short">ほしが あと {ask.price - progress.stars}こ たりないよ</p>

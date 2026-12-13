@@ -54,9 +54,23 @@ interface LiftSpark {
   color: string
 }
 
+interface LiftPop {
+  x: number
+  y: number
+  text: string
+  age: number
+  life: number
+  big: boolean
+}
+
 interface LiftFxState {
   bursts: LiftBurst[]
   sparks: LiftSpark[]
+  pops: LiftPop[]
+  /** 打った瞬間のラケットの反動（0〜1で減衰） */
+  recoil: number
+  /** 10回節目の短いヒットストップ（秒） */
+  stopT: number
 }
 
 const reduceMotion = () => {
@@ -75,7 +89,7 @@ export function LiftGame({ levels, paused, onRestart }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const game = useMemo<LiftState>(() => createLift(level), [level])
   const rand = useMemo(() => (contest ? mulberry32(contest.seed) : Math.random), [contest])
-  const fx = useRef<LiftFxState>({ bursts: [], sparks: [] })
+  const fx = useRef<LiftFxState>({ bursts: [], sparks: [], pops: [], recoil: 0, stopT: 0 })
   const calm = useMemo(() => reduceMotion(), [])
   const noticeTimer = useRef(0)
   const [count, setCount] = useState(0)
@@ -109,12 +123,25 @@ export function LiftGame({ levels, paused, onRestart }: Props) {
         noticeTimer.current -= dt
         if (noticeTimer.current <= 0) setNotice(null)
       }
-      for (const ev of stepLift(game, dt, rand)) {
+      // 10回節目のごく短いヒットストップ（見た目だけ。乱数シードや判定に影響しない）
+      const holding = fx.current.stopT > 0
+      if (holding) fx.current.stopT = Math.max(0, fx.current.stopT - dt)
+      if (!holding) for (const ev of stepLift(game, dt, rand)) {
         if (ev.type === 'pon') {
           sfx.pop(0.4 + Math.min(0.5, ev.count / 60))
           setCount(ev.count)
           const big = ev.count % 10 === 0
+          fx.current.recoil = big ? 1 : 0.65
+          if (big && !calm) fx.current.stopT = 0.045
           fx.current.bursts.push({ x: game.ball.x, y: game.ball.y, age: 0, life: big ? 0.55 : 0.32, big })
+          fx.current.pops.push({
+            x: game.ball.x,
+            y: game.ball.y,
+            text: big ? `${ev.count}かい！` : '+1',
+            age: 0,
+            life: big ? 0.85 : 0.48,
+            big,
+          })
           if (!calm) {
             const n = big ? 14 : 6
             for (let i = 0; i < n; i++) {
@@ -134,7 +161,7 @@ export function LiftGame({ levels, paused, onRestart }: Props) {
           }
           if (ev.count === 1) setNotice(null)
           if (big) {
-            sfx.ok()
+            sfx.combo(Math.floor(ev.count / 10))
             setFace('ok')
             setNotice({ title: `${ev.count}かい！`, sub: 'すごい！', face: 'ok', only: 0 })
             noticeTimer.current = 1.2
@@ -157,6 +184,7 @@ export function LiftGame({ levels, paused, onRestart }: Props) {
           setOver({ count: ev.count, best })
         }
       }
+      fx.current.recoil = Math.max(0, fx.current.recoil - dt * 8)
       for (const b of fx.current.bursts) b.age += dt
       fx.current.bursts = fx.current.bursts.filter((b) => b.age < b.life)
       for (const sp of fx.current.sparks) {
@@ -165,6 +193,8 @@ export function LiftGame({ levels, paused, onRestart }: Props) {
         sp.y += sp.vy * dt
       }
       fx.current.sparks = fx.current.sparks.filter((sp) => sp.age < sp.life)
+      for (const p of fx.current.pops) p.age += dt
+      fx.current.pops = fx.current.pops.filter((p) => p.age < p.life)
     }
     const ctx = canvasRef.current?.getContext('2d')
     if (ctx) draw(ctx, stage.w, stage.h, view, game, play.paddles[0], fx.current)
@@ -197,7 +227,9 @@ export function LiftGame({ levels, paused, onRestart }: Props) {
       <div className="lift-hud">
         <HawkCut art={face} height={52} />
         <span className="lift-count" aria-label={`${count}かい`}>
-          {count}
+          <span key={count} className="lift-count-num">
+            {count}
+          </span>
           <small>かい</small>
         </span>
       </div>
@@ -270,9 +302,10 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: L
     ctx.setLineDash([])
   }
 
-  // ラケット（原画の形。上から見た面。握りは手前）
+  // ラケット（原画の形。上から見た面。握りは手前。打った瞬間はわずかに弾む反動）
   const p = s.paddle
-  drawPaddleArt(ctx, { x: X(p.x), y: Y(p.y), faceLen: p.len * k, angle: -Math.PI / 2, look })
+  const recoilPx = fx.recoil * 3.5 * k
+  drawPaddleArt(ctx, { x: X(p.x), y: Y(p.y) + recoilPx, faceLen: p.len * k * (1 + fx.recoil * 0.06), angle: -Math.PI / 2, look })
 
   // 影（高いほど うすく小さく）
   const zr = Math.min(1, b.z / 40)
@@ -303,6 +336,23 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, v: View, s: L
     ctx.beginPath()
     ctx.arc(X(sp.x), Y(sp.y), Math.max(2, 1.4 * k * (1 - t * 0.5)), 0, Math.PI * 2)
     ctx.fill()
+  }
+  // 浮き上がる +1 / 節目ポップアップ
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  for (const pop of fx.pops) {
+    const t = pop.age / pop.life
+    const ease = 1 - (1 - t) * (1 - t)
+    const py = Y(pop.y) - (10 + ease * (pop.big ? 28 : 18)) * k
+    const px = X(pop.x)
+    const fs = Math.round((pop.big ? 22 : 16) * (0.9 + Math.sin(Math.min(1, t * 2) * Math.PI * 0.5) * 0.2))
+    ctx.globalAlpha = 1 - t * t
+    ctx.font = `900 ${fs}px 'Zen Maru Gothic', sans-serif`
+    ctx.lineWidth = 4
+    ctx.strokeStyle = '#154d36'
+    ctx.strokeText(pop.text, px, py)
+    ctx.fillStyle = pop.big ? '#d8f04a' : '#ffffff'
+    ctx.fillText(pop.text, px, py)
   }
   ctx.globalAlpha = 1
 }

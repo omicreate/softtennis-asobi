@@ -9,6 +9,7 @@ import type { Os } from '../core/browser'
 import { sfx } from '../core/sound'
 import { AddHomeArt, ChromeMenuArt, ChromeScreen, HomeScreenArt, InAppMenu, InAppScreen, InstallDialogArt, Phone, SafariScreen, ShareSheetArt } from '../ui/installArt'
 import { HawkCut } from '../ui/hawkArt'
+import { UiIcon } from '../ui/UiIcon'
 import './setup.css'
 import './collection.css'
 import './parents.css'
@@ -93,7 +94,7 @@ export function Install() {
             }}
             data-testid="install-prompt"
           >
-            📲 ホーム画面に入れる
+            <UiIcon name="install" size={20} /> ホーム画面に入れる
           </button>
         </section>
       )}

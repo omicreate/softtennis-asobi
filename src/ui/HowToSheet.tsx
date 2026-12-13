@@ -8,6 +8,7 @@ import { gameById } from '../shell/games'
 import type { GameId } from '../shell/games'
 import { HOWTO, howtoSpeech } from '../shell/howto'
 import { HawkCut } from './hawkArt'
+import { UiIcon } from './UiIcon'
 import './howto.css'
 
 export function HowToSheet({
@@ -47,17 +48,17 @@ export function HowToSheet({
             <h2>{info.title}</h2>
           </div>
           <button className="btn btn-small" aria-label="とじる" data-testid="howto-close" onClick={onClose}>
-            ✕
+            <UiIcon name="close" size={20} />
           </button>
         </header>
 
         <div className="howto-tools">
           <button className="btn btn-small" onClick={() => speak(howtoSpeech(game))}>
-            🗣️ よみあげ
+            <UiIcon name="speakOn" size={18} /> よみあげ
           </button>
           {canFlip && (
             <button className="btn btn-small" onClick={() => setFlipped((f) => !f)}>
-              🔄 むきを かえる
+              <UiIcon name="rotate" size={18} /> むきを かえる
             </button>
           )}
         </div>
